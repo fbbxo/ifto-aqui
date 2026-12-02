@@ -1,3 +1,6 @@
+# Somente o site (web) é exposto no computador. A API e o banco ficam acessíveis
+# apenas dentro da rede do Docker; o Nginx do front repassa /api e o Swagger para a API.
+# Para trocar a porta do site: defina WEB_PORT (ex.: WEB_PORT=9090 docker compose up --build).
 services:
   db:
     image: postgres:16-alpine
@@ -6,7 +9,6 @@ services:
       POSTGRES_USER: ifto
       POSTGRES_PASSWORD: ifto
       TZ: America/Araguaina
-    ports: ["5432:5432"]
     volumes: [dbdata:/var/lib/postgresql/data]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ifto -d ifto_aqui"]
@@ -19,14 +21,12 @@ services:
       DB_URL: jdbc:postgresql://db:5432/ifto_aqui
       DB_USER: ifto
       DB_PASSWORD: ifto
-      CORS_ORIGENS: http://localhost:5173,http://localhost:8081
-    ports: ["8080:8080"]
     depends_on:
       db: { condition: service_healthy }
 
   web:
     build: ./frontend
-    ports: ["8081:80"]
+    ports: ["${WEB_PORT:-8081}:80"]
     depends_on: [api]
 
 volumes:
