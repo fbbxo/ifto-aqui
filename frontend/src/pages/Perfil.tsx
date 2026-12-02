@@ -4,13 +4,22 @@ import { Accessibility, ChevronRight, GraduationCap, Info, ShieldCheck, Trash2, 
 import { api } from '../api/cliente'
 import TopBar from '../components/TopBar'
 import { useToast } from '../components/Toast'
-import { favoritos, prefs } from '../lib/store'
+import { favoritos, grade, limparGrade, prefs } from '../lib/store'
 
 export default function Perfil() {
   const p = prefs.use()
   const cursos = useQuery({ queryKey: ['cursos'], queryFn: api.cursos })
   const curso = cursos.data?.find(c => c.id === p.cursoId)
   const toast = useToast()
+  const g = grade.use()
+  const trocarCurso = (id: number) => {
+    const c = cursos.data?.find(x => x.id === id)
+    if (g.disciplinas.length > 0 && g.cursoId !== id) {
+      if (!window.confirm('Sua grade tem disciplinas do curso atual. Ao trocar de curso, a grade será limpa. Continuar?')) return
+      limparGrade()
+    }
+    prefs.set({ cursoId: c?.id, turmaId: c?.turmas[0]?.id })
+  }
   return (
     <div className="page narrow">
       <TopBar titulo="Perfil" voltar={false} />
@@ -28,18 +37,19 @@ export default function Perfil() {
           <input className="input" value={p.nome} maxLength={60} onChange={e => prefs.set({ nome: e.target.value })} placeholder="Seu primeiro nome" />
         </label>
         <label className="campo"><span>Curso</span>
-          <select className="select" value={p.cursoId ?? ''} onChange={e => { const c = cursos.data?.find(x => x.id === Number(e.target.value)); prefs.set({ cursoId: c?.id, turmaId: c?.turmas[0]?.id }) }}>
+          <select className="select" value={p.cursoId ?? ''} onChange={e => trocarCurso(Number(e.target.value))}>
             <option value="" disabled>Selecione</option>
             {cursos.data?.map(c => <option key={c.id} value={c.id}>{c.nome}</option>)}
           </select>
         </label>
-        <label className="campo"><span>Turma</span>
+        <label className="campo"><span>Turma de referência</span>
           <select className="select" value={p.turmaId ?? ''} disabled={!curso} onChange={e => prefs.set({ turmaId: Number(e.target.value) })}>
             <option value="" disabled>Selecione</option>
             {curso?.turmas.map(t => <option key={t.id} value={t.id}>{t.nome}</option>)}
           </select>
         </label>
-        <p className="xsmall muted">Usamos o curso para mostrar as regras do seu nível de ensino (técnico ou graduação) e a turma para a sua próxima aula.</p>
+        <p className="xsmall muted">O curso define as regras do seu nível de ensino (técnico ou graduação) e de quais turmas você pode montar sua grade. Se você cursa disciplinas de períodos ou turnos diferentes, monte sua grade pessoal.</p>
+        <Link to="/horarios" className="btn sec sm" style={{ alignSelf: 'flex-start' }}>{g.disciplinas.length ? `Minha grade (${g.disciplinas.length} disciplinas)` : 'Montar minha grade'}</Link>
       </div>
 
       <h2 className="titulo-secao"><Accessibility size={18} /> Acessibilidade</h2>
@@ -51,8 +61,8 @@ export default function Perfil() {
       <div className="card lista">
         <Link to="/admin" className="lista-item"><div className="ic"><ShieldCheck size={20} /></div><div className="txt"><strong>Área administrativa</strong><span>Coordenadores, setores e administradores</span></div><ChevronRight size={18} /></Link>
         <Link to="/calendario" className="lista-item"><div className="ic"><Info size={20} /></div><div className="txt"><strong>Calendário acadêmico</strong><span>Períodos e prazos</span></div><ChevronRight size={18} /></Link>
-        <button className="lista-item" onClick={() => { favoritos.set({ itens: [] }); prefs.set({ nome: '', cursoId: undefined, turmaId: undefined, rotaAcessivel: false }); toast('Dados locais apagados') }}>
-          <div className="ic" style={{ background: 'var(--danger-bg)', color: 'var(--danger)' }}><Trash2 size={20} /></div><div className="txt"><strong>Apagar meus dados deste dispositivo</strong><span>Preferências e favoritos (LGPD)</span></div>
+        <button className="lista-item" onClick={() => { favoritos.set({ itens: [] }); limparGrade(); prefs.set({ nome: '', cursoId: undefined, turmaId: undefined, rotaAcessivel: false }); toast('Dados locais apagados') }}>
+          <div className="ic" style={{ background: 'var(--danger-bg)', color: 'var(--danger)' }}><Trash2 size={20} /></div><div className="txt"><strong>Apagar meus dados deste dispositivo</strong><span>Preferências, grade e favoritos (LGPD)</span></div>
         </button>
       </div>
       <p className="xsmall muted mt-24" style={{ textAlign: 'center' }}>IFTO Aqui · v0.1 · Projeto de Extensão III – TSI · IFTO Campus Palmas</p>

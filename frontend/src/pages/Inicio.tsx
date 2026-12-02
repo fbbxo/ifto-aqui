@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { Bell, Building2, ChevronRight, Clock, MapPin, Navigation, Route, Search, Sparkles } from 'lucide-react'
 import { api } from '../api/cliente'
-import { prefs } from '../lib/store'
+import { chaveDisciplina, grade, prefs } from '../lib/store'
 import { DIAS, hm, minutos, periodo, descreverLocal } from '../lib/formato'
 import Logo from '../components/Logo'
 import { Skel } from '../components/Estados'
@@ -15,8 +15,14 @@ export default function Inicio() {
   const nav = useNavigate()
   const p = prefs.use()
   const [texto, setTexto] = useState('')
+  const g = grade.use()
+  const itens = g.disciplinas.map(chaveDisciplina)
+  const usaGrade = itens.length > 0 && g.cursoId === p.cursoId
+  // "Minha próxima aula": usa a grade pessoal quando existir; senão, a turma de referência
   const proxima = useQuery({
-    queryKey: ['proxima', p.turmaId], queryFn: () => api.proximaAula(p.turmaId!), enabled: !!p.turmaId, refetchInterval: 60_000,
+    queryKey: usaGrade ? ['proxima-grade', itens] : ['proxima', p.turmaId],
+    queryFn: async () => (usaGrade ? (await api.gradePessoal(itens)).proxima ?? null : api.proximaAula(p.turmaId!)),
+    enabled: usaGrade || !!p.turmaId, refetchInterval: 60_000,
   })
   const avisos = useQuery({ queryKey: ['avisos'], queryFn: api.avisos })
   const populares = useQuery({ queryKey: ['populares'], queryFn: api.populares })
@@ -78,8 +84,8 @@ export default function Inicio() {
             </Link>
           </div>
 
-          <h2 className="titulo-secao">Minha próxima aula {p.turmaId && <Link to="/horarios">Ver horário</Link>}</h2>
-          {!p.turmaId ? (
+          <h2 className="titulo-secao">Minha próxima aula {(usaGrade || p.turmaId) && <Link to="/horarios">{usaGrade ? 'Minha grade' : 'Ver horário'}</Link>}</h2>
+          {!usaGrade && !p.turmaId ? (
             <div className="card row between wrap">
               <div className="grow"><b>Escolha sua turma</b><p className="muted small">Assim mostramos sua próxima aula e como chegar até a sala.</p></div>
               <Link to="/perfil" className="btn sec sm">Definir turma</Link>
@@ -99,7 +105,7 @@ export default function Inicio() {
                     {situacao === 'EM_ANDAMENTO' && <span className="dot pulse" />}{quando}
                   </span>
                   <strong className="mt-8">{aula.componente}</strong>
-                  <span className="muted small">Prof. {aula.professor}</span>
+                  <span className="muted small">Prof. {aula.professor}{usaGrade && ` · ${aula.turma}`}</span>
                   <span className="small">{aula.local.nome}{aula.local.bloco ? ` – Bloco ${aula.local.bloco}` : ''} <span className="muted">· {descreverLocal(aula.local)}</span></span>
                   <div className="mt-8">
                     <Link className="btn sm" to={`/mapa?destino=${aula.local.codigo}`}>Como chegar <Navigation size={15} /></Link>

@@ -334,6 +334,10 @@ p { margin: 0; }
 .aula.destaque { background: var(--brand-50); border-color: #bfe0cb; box-shadow: inset 4px 0 0 var(--brand-600); }
 .aula.agora { background: #fffaf0; border-color: #f2d9a6; box-shadow: inset 4px 0 0 #e0a100; }
 .aula.passada { opacity: .62; }
+.aula.choque { background: var(--danger-bg); border-color: #f1c2bd; box-shadow: inset 4px 0 0 var(--danger); }
+.turno + .turno { margin-top: 18px; }
+.turno-cab { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.semana .turno-cab { font-size: 11px; margin-bottom: 6px; }
 .semana { display: grid; gap: 12px; grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .semana .col h4 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: 8px; display: flex; gap: 6px; align-items: center; }
 .semana .col h4.hoje { color: var(--brand-700); }
