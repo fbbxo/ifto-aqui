@@ -19,7 +19,10 @@ public class LeitorPlanilha {
 
     /** Colunas esperadas e seus sinônimos aceitos no cabeçalho. */
     public static final Map<String, List<String>> COLUNAS = new LinkedHashMap<>();
+    /** Coluna opcional: obrigatória apenas no arquivo geral (todos os cursos). */
+    public static final String COLUNA_CURSO = "curso";
     static {
+        COLUNAS.put(COLUNA_CURSO, List.of("curso", "sigla", "sigla do curso", "sigla_curso"));
         COLUNAS.put("turma", List.of("turma", "classe"));
         COLUNAS.put("dia", List.of("dia", "dia_semana", "dia da semana", "diasemana"));
         COLUNAS.put("inicio", List.of("inicio", "hora_inicio", "horario_inicio", "hora inicial", "horario inicial", "entrada"));
@@ -47,7 +50,8 @@ public class LeitorPlanilha {
         for (var e : COLUNAS.entrySet())
             for (int i = 0; i < cab.size(); i++)
                 if (e.getValue().contains(cab.get(i))) { indice.put(e.getKey(), i); break; }
-        List<String> ausentes = COLUNAS.keySet().stream().filter(k -> !indice.containsKey(k)).toList();
+        List<String> ausentes = COLUNAS.keySet().stream()
+                .filter(k -> !k.equals(COLUNA_CURSO) && !indice.containsKey(k)).toList();
 
         List<Map<String, String>> linhas = new ArrayList<>();
         for (int r = 1; r < bruto.size(); r++) {

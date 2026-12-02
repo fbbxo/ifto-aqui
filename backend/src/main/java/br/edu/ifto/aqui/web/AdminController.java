@@ -36,7 +36,7 @@ public class AdminController {
 
     // ---- Importação de horários (UC09-UC11)
     @PostMapping(value = "/importacoes", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public Previa enviar(@RequestParam Long cursoId, @RequestParam("arquivo") MultipartFile arquivo) throws IOException {
+    public Previa enviar(@RequestParam(required = false) Long cursoId, @RequestParam("arquivo") MultipartFile arquivo) throws IOException {
         if (arquivo.isEmpty()) throw new IllegalArgumentException("Selecione um arquivo.");
         return importacao.enviar(cursoId, arquivo.getOriginalFilename(), arquivo.getBytes(), admin.usuarioAtual());
     }
@@ -48,7 +48,7 @@ public class AdminController {
     public Previa previa(@PathVariable Long id) { return importacao.previa(id, admin.usuarioAtual()); }
 
     @PostMapping("/importacoes/{id}/publicar")
-    public VersaoDto publicar(@PathVariable Long id) { return importacao.publicar(id, admin.usuarioAtual()); }
+    public List<VersaoDto> publicar(@PathVariable Long id) { return importacao.publicar(id, admin.usuarioAtual()); }
 
     @PostMapping("/importacoes/{id}/descartar")
     public ResponseEntity<Void> descartar(@PathVariable Long id) {
@@ -68,6 +68,14 @@ public class AdminController {
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"horario-curso-" + cursoId + ".csv\"")
                 .contentType(new MediaType("text", "csv", java.nio.charset.StandardCharsets.UTF_8))
                 .body(importacao.exportarCsv(cursoId, admin.usuarioAtual()));
+    }
+
+    @GetMapping(value = "/horario-geral.csv", produces = "text/csv")
+    public ResponseEntity<byte[]> exportarGeral() {
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"horario-geral.csv\"")
+                .contentType(new MediaType("text", "csv", java.nio.charset.StandardCharsets.UTF_8))
+                .body(importacao.exportarCsv(null, admin.usuarioAtual()));
     }
 
     // ---- Setores (UC12)

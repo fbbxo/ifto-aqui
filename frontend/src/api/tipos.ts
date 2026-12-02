@@ -82,12 +82,12 @@ export interface Evento {
 // ---- administração
 export interface Eu { id: number; nome: string; email: string; perfil: string; cursos: Curso[]; setores: SetorRef[] }
 export interface LinhaImportacao {
-  linha: number; turma: string; diaSemana?: number; inicio: string; fim: string; componente: string
+  linha: number; cursoId?: number; curso?: string; turma: string; diaSemana?: number; inicio: string; fim: string; componente: string
   professor: string; local: string; localNome?: string
 }
 export interface Problema { linha: number; nivel: 'ERRO' | 'ALERTA' | 'CONFLITO'; tipo: string; mensagem: string }
 export interface Diferenca {
-  tipo: 'NOVO' | 'MODIFICADO' | 'REMOVIDO' | 'SEM_ALTERACAO'; turma: string; diaSemana: number; inicio: string
+  tipo: 'NOVO' | 'MODIFICADO' | 'REMOVIDO' | 'SEM_ALTERACAO'; curso?: string; turma: string; diaSemana: number; inicio: string
   antes?: string; depois?: string; campos: string[]
 }
 export interface ResumoImportacao {
@@ -96,7 +96,7 @@ export interface ResumoImportacao {
   novosComponentes: number; novosProfessores: number; erros: number; alertas: number; conflitos: number
 }
 export interface Previa {
-  importacaoId: number; cursoId: number; curso: string; arquivo: string; status: string; podePublicar: boolean
+  importacaoId: number; cursoId?: number; curso: string; geral: boolean; cursosAfetados: string[]; arquivo: string; status: string; podePublicar: boolean
   resumo: ResumoImportacao; problemas: Problema[]; diferencas: Diferenca[]; linhas: LinhaImportacao[]
 }
 export interface Versao {

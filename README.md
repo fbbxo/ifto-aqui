@@ -70,6 +70,19 @@ Turmas de outros cursos podem ser consultadas na aba *Todas as turmas*, mas não
   versão vigente do horário (`GET /api/grade-pessoal?disciplinas=6:TSI-MAT,7:TSI-POO,10:TSI-TCC`), então continua
   válida quando a coordenação publica um horário novo. A API recusa (422) disciplinas de cursos diferentes.
 
+## Importação de horários: geral ou por curso
+| Quem | Pode enviar |
+|---|---|
+| Administrador | **Arquivo geral** (todos os cursos) ou o arquivo de **um curso** |
+| Coordenador | Somente o arquivo do **próprio curso** |
+
+- Arquivo por curso: `turma;dia;inicio;fim;componente;professor;local`.
+- Arquivo geral: a mesma coisa com a coluna **`curso`** na frente (sigla: INF, EDI, TSI, ECV). Cada curso presente
+  no arquivo ganha **sua própria nova versão** (restaurável em *Versões*); cursos ausentes não são alterados.
+  Conflitos de professor e sala são verificados entre todos os cursos.
+- Modelos: *Baixar horário atual* (por curso) ou `GET /api/admin/horario-geral.csv` (geral, admin).
+- Linha de outro curso numa importação por curso vira erro, para evitar enviar o arquivo errado.
+
 ## Rastreabilidade com o DRS
 
 | Requisito | Onde |

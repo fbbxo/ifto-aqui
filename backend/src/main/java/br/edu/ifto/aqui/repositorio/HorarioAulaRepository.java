@@ -17,9 +17,12 @@ public interface HorarioAulaRepository extends JpaRepository<HorarioAula, Long> 
     @Query(FETCH + "where v.id = ?1 order by t.nome, a.diaSemana, a.inicio")
     List<HorarioAula> findByVersao(Long versaoId);
 
-    /** Aulas vigentes de todos os cursos (para detectar conflitos de professor/sala entre cursos). */
-    @Query(FETCH + "where v.ativa = true and v.curso.id <> ?1")
-    List<HorarioAula> findAtivasDeOutrosCursos(Long cursoId);
+    /** Aulas vigentes dos cursos que NÃO estão na importação (para conflitos de professor/sala entre cursos). */
+    @Query(FETCH + "where v.ativa = true and v.curso.id not in ?1")
+    List<HorarioAula> findAtivasForaDosCursos(java.util.Collection<Long> cursoIds);
+
+    @Query(FETCH + "where v.ativa = true order by t.curso.sigla, t.nome, a.diaSemana, a.inicio")
+    List<HorarioAula> findTodasAtivas();
 
     @Query(FETCH + "where a.local.id in ?1 and v.ativa = true order by a.diaSemana, a.inicio")
     List<HorarioAula> findAtivasNosLocais(List<Long> localIds);
