@@ -52,3 +52,12 @@ export function semanaAtual(base = new Date()) {
 }
 
 export const diaSemanaHoje = () => ((new Date().getDay() + 6) % 7) + 1
+
+export type Turno = 'Manhã' | 'Tarde' | 'Noite'
+export const turnoDe = (inicio: string): Turno => (inicio < '12:00' ? 'Manhã' : inicio < '18:00' ? 'Tarde' : 'Noite')
+
+/** 600 -> "10h", 400 -> "6h40" */
+export function horas(min: number) {
+  const h = Math.floor(min / 60), m = min % 60
+  return m ? `${h}h${String(m).padStart(2, '0')}` : `${h}h`
+}

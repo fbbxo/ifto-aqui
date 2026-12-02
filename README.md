@@ -53,11 +53,22 @@ Variáveis da API: `DB_URL`, `DB_USER`, `DB_PASSWORD`, `CORS_ORIGENS`, `PORT`.
 
 Estudante (sem login – RN20): **Início** (busca “O que você precisa resolver?”, acessos rápidos, minha próxima aula, prazos abertos, mais procurados) ·
 **Como Resolvo?** (busca + categorias) · **Detalhe do procedimento** (quem pode, prazo com situação do calendário, documentos, modelo de requerimento, passo a passo com setores, onde solicitar + atendimento agora + como chegar, fundamentação, vigência/última atualização/responsável, sinalizar erro) ·
-**Horários** (minha turma / todas, dias da semana, próxima aula, em andamento, salvar aula, visão semanal no desktop) ·
+**Horários** (*Minha grade* pessoal e *Todas as turmas*, dias da semana, aulas por turno, próxima aula, em andamento, visão semanal no desktop) ·
 **Mapa do Campus** (busca de locais, filtros, rota com Dijkstra, rota acessível, passo a passo, setores e aulas do local) ·
 Setores e Serviços · Calendário · Avisos · Favoritos · Perfil.
 
 Administração (login): Painel de estatísticas · **Importar horários** (XLSX/CSV → validação → conflitos → prévia das diferenças → publicação versionada) · Versões (restaurar) · Edição do setor (RN22) · Sinalizações · Auditoria.
+
+## Minha grade (carga horária própria)
+O estudante monta a própria grade com as disciplinas que realmente cursa, inclusive de **outros períodos**
+(dependência/adiantamento) e de **turnos diferentes** (ex.: matutino + noturno) — sempre dentro do **seu curso**.
+Turmas de outros cursos podem ser consultadas na aba *Todas as turmas*, mas não adicionadas.
+
+- Mostra carga horária semanal, aulas agrupadas por Manhã/Tarde/Noite e avisa **choques de horário**.
+- A "Minha próxima aula" da tela inicial passa a usar a grade pessoal.
+- Sem login: a grade fica salva no aparelho como `turmaId:codigoComponente` e é resolvida pela API contra a
+  versão vigente do horário (`GET /api/grade-pessoal?disciplinas=6:TSI-MAT,7:TSI-POO,10:TSI-TCC`), então continua
+  válida quando a coordenação publica um horário novo. A API recusa (422) disciplinas de cursos diferentes.
 
 ## Rastreabilidade com o DRS
 

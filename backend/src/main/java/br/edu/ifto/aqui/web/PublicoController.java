@@ -101,6 +101,12 @@ public class PublicoController {
         return p == null ? ResponseEntity.noContent().build() : ResponseEntity.ok(p);
     }
 
+    @Operation(summary = "Grade pessoal: disciplinas escolhidas pelo estudante (formato turmaId:codigoComponente)")
+    @GetMapping("/grade-pessoal")
+    public HorarioDtos.GradePessoal gradePessoal(@RequestParam(name = "disciplinas", defaultValue = "") List<String> disciplinas) {
+        return horarios.gradePessoal(disciplinas.stream().filter(x -> !x.isBlank()).toList());
+    }
+
     // ---- Calendário
     @GetMapping("/calendario")
     public List<CalendarioDtos.Evento> calendario(@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate de,

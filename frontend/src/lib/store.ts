@@ -43,3 +43,37 @@ export function useFavorito(tipo: ItemFavorito['tipo'], chave: string) {
   }))
   return { ativo, alternar }
 }
+
+/** Disciplina que o estudante cursa: um componente curricular em uma turma do seu curso. */
+export interface DisciplinaGrade { turmaId: number; codigo: string; componente: string; turma: string }
+
+/** Grade pessoal – pertence a um único curso; pode misturar turmas, períodos e turnos desse curso. */
+export const grade = criarStore<{ cursoId?: number; disciplinas: DisciplinaGrade[] }>('ifto-aqui:grade', { disciplinas: [] })
+
+export const chaveDisciplina = (d: { turmaId: number; codigo: string }) => `${d.turmaId}:${d.codigo}`
+
+export function useNaGrade(turmaId: number, codigo: string) {
+  const g = grade.use()
+  const ativo = g.disciplinas.some(d => d.turmaId === turmaId && d.codigo === codigo)
+  const alternar = (d: DisciplinaGrade, cursoId: number) => grade.set(s => ({
+    cursoId,
+    disciplinas: ativo
+      ? s.disciplinas.filter(x => !(x.turmaId === turmaId && x.codigo === codigo))
+      : [...s.disciplinas, d],
+  }))
+  return { ativo, alternar }
+}
+
+/** Adiciona várias disciplinas de uma vez (ex.: a turma inteira), sem duplicar. */
+export function adicionarDisciplinas(lista: DisciplinaGrade[], cursoId: number) {
+  grade.set(s => {
+    const existentes = new Set(s.disciplinas.map(chaveDisciplina))
+    return { cursoId, disciplinas: [...s.disciplinas, ...lista.filter(d => !existentes.has(chaveDisciplina(d)))] }
+  })
+}
+
+export function removerDisciplina(turmaId: number, codigo: string) {
+  grade.set(s => ({ disciplinas: s.disciplinas.filter(x => !(x.turmaId === turmaId && x.codigo === codigo)) }))
+}
+
+export const limparGrade = () => grade.set({ cursoId: undefined, disciplinas: [] })

@@ -64,6 +64,15 @@ export interface ProximaAula {
   aula: Aula; situacao: 'EM_ANDAMENTO' | 'HOJE' | 'AMANHA' | 'PROXIMOS_DIAS'
   minutosParaInicio?: number; minutosParaFim?: number; hoje: boolean
 }
+export interface DisciplinaPessoal {
+  turmaId: number; componenteCodigo: string; componente: string; turma?: string; curso?: string; turno?: string
+  aulasPorSemana: number; minutosPorSemana: number; encontrada: boolean
+}
+export interface Choque { aulaA: number; aulaB: number; diaSemana: number; descricao: string }
+export interface GradePessoal {
+  cursoId?: number; curso?: string; aulas: Aula[]; disciplinas: DisciplinaPessoal[]; proxima?: ProximaAula
+  choques: Choque[]; minutosPorSemana: number
+}
 export interface Evento {
   id: number; titulo: string; descricao?: string; inicio: string; fim: string; nivelEnsino?: Nivel
   status: 'ABERTO' | 'PROXIMO' | 'ENCERRADO'; diasParaInicio: number; diasParaFim: number

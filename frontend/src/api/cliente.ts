@@ -59,6 +59,7 @@ export const api = {
   cursos: () => req<T.Curso[]>('/cursos'),
   grade: (turmaId: number) => req<T.GradeTurma>(`/turmas/${turmaId}/horarios`),
   proximaAula: (turmaId: number) => req<T.ProximaAula | null>(`/turmas/${turmaId}/proxima-aula`),
+  gradePessoal: (itens: string[]) => req<T.GradePessoal>(`/grade-pessoal${q({ disciplinas: itens.join(',') })}`),
   calendario: (de?: string, ate?: string) => req<T.Evento[]>(`/calendario${q({ de, ate })}`),
   avisos: () => req<T.Evento[]>('/avisos'),
   sinalizar: (corpo: { entidade: string; registroId?: number; mensagem: string; contato?: string }) =>

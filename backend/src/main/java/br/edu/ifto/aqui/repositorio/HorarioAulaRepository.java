@@ -24,5 +24,8 @@ public interface HorarioAulaRepository extends JpaRepository<HorarioAula, Long> 
     @Query(FETCH + "where a.local.id in ?1 and v.ativa = true order by a.diaSemana, a.inicio")
     List<HorarioAula> findAtivasNosLocais(List<Long> localIds);
 
+    @Query(FETCH + "where t.id in ?1 and v.ativa = true order by a.diaSemana, a.inicio")
+    List<HorarioAula> findAtivasDasTurmas(java.util.Collection<Long> turmaIds);
+
     long countByVersaoId(Long versaoId);
 }
