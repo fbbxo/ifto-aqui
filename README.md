@@ -21,7 +21,11 @@ Projeto de Extensão III · Tecnologia em Sistemas para Internet.
 docker compose up --build
 ```
 - Aplicação: http://localhost:8081
-- API / Swagger: http://localhost:8080/swagger-ui.html
+- Swagger da API: http://localhost:8081/swagger-ui.html
+
+Só o site é exposto (porta 8081). A API e o banco ficam apenas dentro do Docker, então não há conflito
+com outro programa usando 8080 ou 5432. Se a 8081 também estiver ocupada, escolha outra porta:
+`WEB_PORT=9090 docker compose up --build` (no PowerShell: `$env:WEB_PORT=9090; docker compose up --build`).
 
 ### Opção 2 – Desenvolvimento local
 Pré-requisitos: Java 21, Maven, Node 20+, PostgreSQL 16 com um banco `ifto_aqui` (usuário/senha `ifto`/`ifto`).
