@@ -30,7 +30,7 @@ spring:
 
 app:
   cors:
-    origens: ${CORS_ORIGENS:http://localhost:5173,http://127.0.0.1:5173}
+    origens: ${CORS_ORIGENS:http://localhost:*,http://127.0.0.1:*}   # padrões; em produção, defina o domínio real
 
 springdoc:
   swagger-ui:

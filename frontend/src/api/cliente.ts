@@ -29,7 +29,9 @@ async function req<R>(caminho: string, init: RequestInit = {}, autenticado = fal
   if (res.status === 204) return null as R
   if (!res.ok) {
     let titulo = 'Erro', detalhe = `Erro ${res.status}`
-    try { const p = await res.json(); titulo = p.title ?? titulo; detalhe = p.detail ?? detalhe } catch { /* corpo vazio */ }
+    const corpo = await res.text().catch(() => '')
+    try { const p = JSON.parse(corpo); titulo = p.title ?? titulo; detalhe = p.detail ?? detalhe }
+    catch { if (corpo.trim()) detalhe = `${detalhe}: ${corpo.trim().slice(0, 200)}` }
     if (res.status === 401 && autenticado) auth.limpar()
     throw new ApiErro(res.status, titulo, detalhe)
   }
