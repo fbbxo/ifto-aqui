@@ -1,0 +1,90 @@
+# IFTO Aqui (Resolve IFTO) – Campus Palmas
+
+Plataforma web responsiva de orientação acadêmica, serviços, horários e navegação do IFTO – Campus Palmas.
+Projeto de Extensão III · Tecnologia em Sistemas para Internet.
+
+> **O que preciso fazer? Onde preciso ir? Quando preciso fazer? Como chego lá?**
+
+## Stack
+
+| Camada | Tecnologia |
+|---|---|
+| Front-end | React 19 + TypeScript + Vite, React Router, TanStack Query, Leaflet (react-leaflet), lucide-react |
+| Back-end | Java 21 + Spring Boot 3.5 (Web, Data JPA/Hibernate, Security, Validation), Flyway, Apache POI, springdoc (Swagger) |
+| Banco | PostgreSQL 16 (+ extensões `unaccent` e `pg_trgm` para busca em linguagem cotidiana) |
+| Infra | Docker / Docker Compose, Nginx (proxy reverso do front) |
+
+## Como rodar
+
+### Opção 1 – Docker (tudo junto)
+```bash
+docker compose up --build
+```
+- Aplicação: http://localhost:8081
+- API / Swagger: http://localhost:8080/swagger-ui.html
+
+### Opção 2 – Desenvolvimento local
+Pré-requisitos: Java 21, Maven, Node 20+, PostgreSQL 16 com um banco `ifto_aqui` (usuário/senha `ifto`/`ifto`).
+
+```bash
+# 1) banco (exemplo)
+createuser -P ifto        # senha: ifto
+createdb -O ifto ifto_aqui
+# 2) API (cria as tabelas e os dados de exemplo automaticamente via Flyway)
+cd backend && mvn spring-boot:run
+# 3) front (proxy /api -> localhost:8080)
+cd frontend && npm install && npm run dev     # http://localhost:5173
+```
+Variáveis da API: `DB_URL`, `DB_USER`, `DB_PASSWORD`, `CORS_ORIGENS`, `PORT`.
+
+### Usuários de demonstração (área administrativa)
+| Perfil | E-mail | Senha |
+|---|---|---|
+| Administrador | admin@ifto.edu.br | admin123 |
+| Coordenador (Téc. Informática) | coordenador@ifto.edu.br | coord123 |
+| Responsável pelo setor (CORES) | cores@ifto.edu.br | setor123 |
+| Gestor de conteúdo | conteudo@ifto.edu.br | conteudo123 |
+
+## Telas
+
+Estudante (sem login – RN20): **Início** (busca “O que você precisa resolver?”, acessos rápidos, minha próxima aula, prazos abertos, mais procurados) ·
+**Como Resolvo?** (busca + categorias) · **Detalhe do procedimento** (quem pode, prazo com situação do calendário, documentos, modelo de requerimento, passo a passo com setores, onde solicitar + atendimento agora + como chegar, fundamentação, vigência/última atualização/responsável, sinalizar erro) ·
+**Horários** (minha turma / todas, dias da semana, próxima aula, em andamento, salvar aula, visão semanal no desktop) ·
+**Mapa do Campus** (busca de locais, filtros, rota com Dijkstra, rota acessível, passo a passo, setores e aulas do local) ·
+Setores e Serviços · Calendário · Avisos · Favoritos · Perfil.
+
+Administração (login): Painel de estatísticas · **Importar horários** (XLSX/CSV → validação → conflitos → prévia das diferenças → publicação versionada) · Versões (restaurar) · Edição do setor (RN22) · Sinalizações · Auditoria.
+
+## Rastreabilidade com o DRS
+
+| Requisito | Onde |
+|---|---|
+| RF01–RF03 busca cotidiana, palavras-chave | `V3__funcao_busca.sql` (`buscar_procedimentos`: trigramas + full-text PT), `ProcedimentoService.buscar` |
+| RF04–RF14, RN01, RN03 versões por nível/curso e vigência | `procedimento_versao` (+ índice único parcial), `ProcedimentoService.detalhe` |
+| RF15–RF20 setores, atendimento, contatos | `SetorService`, “Aberto agora / abre às…” em `Mapeador.situacao` |
+| RF24–RF29 horários e próxima aula | `HorarioService.grade/proxima` (fuso America/Araguaina) |
+| RF30–RF38, RN16–RN18 importação | `LeitorPlanilha`, `ImportacaoService` (prévia, conflitos turma/professor/sala inclusive entre cursos, diff, publicação, restauração) |
+| RF39–RF47 mapa e rotas | `local`, `no_rota`, `trecho_rota`; `RotaService` (Dijkstra, rota acessível) |
+| RF49–RF51 calendário | `CalendarioService`, `ProcedimentoService.prazo` |
+| RF52–RF57, RN19–RN22 segurança e auditoria | `SecurityConfig`, `AuditoriaService`, permissões por curso/setor |
+| RF58–RF59 sinalização | `SinalizacaoService` (direciona ao setor responsável) |
+| RF39 (doc. projeto) estatísticas | `pesquisa_log`, `AdminService.estatisticas` |
+
+## Estrutura
+```
+backend/   Spring Boot (dominio, repositorio, servico, web, dto) + db/migration (Flyway)
+frontend/  React (pages, components, api, lib, styles)
+docker-compose.yml
+```
+
+## Importante – dados de exemplo
+`V2__seed_dados_exemplo.sql` contém dados **fictícios/ilustrativos**: nomes de servidores, salas, horários,
+telefones, coordenadas do mapa e **números de artigos das ODPs** precisam ser substituídos pelos dados reais
+do Campus Palmas e validados junto aos setores. O mapa usa um plano local em metros (pode evoluir para
+coordenadas reais/PostGIS com base no Google My Maps da equipe).
+
+## Próximos passos sugeridos
+- CRUD administrativo de procedimentos (gestor de conteúdo) e de locais/malha do mapa.
+- JWT ou SSO institucional (SUAP) no lugar do HTTP Basic.
+- PWA offline, notificações de prazos e de mudança de sala, QR Codes como origem da rota.
+- Testes automatizados (JUnit/Testcontainers e Vitest/Playwright) e pipeline GitHub Actions.

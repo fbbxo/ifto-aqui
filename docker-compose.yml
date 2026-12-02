@@ -1,0 +1,33 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ifto_aqui
+      POSTGRES_USER: ifto
+      POSTGRES_PASSWORD: ifto
+      TZ: America/Araguaina
+    ports: ["5432:5432"]
+    volumes: [dbdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ifto -d ifto_aqui"]
+      interval: 5s
+      retries: 10
+
+  api:
+    build: ./backend
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/ifto_aqui
+      DB_USER: ifto
+      DB_PASSWORD: ifto
+      CORS_ORIGENS: http://localhost:5173,http://localhost:8081
+    ports: ["8080:8080"]
+    depends_on:
+      db: { condition: service_healthy }
+
+  web:
+    build: ./frontend
+    ports: ["8081:80"]
+    depends_on: [api]
+
+volumes:
+  dbdata:

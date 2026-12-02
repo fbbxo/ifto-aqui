@@ -1,0 +1,10 @@
+{
+  "name": "IFTO Aqui – Campus Palmas",
+  "short_name": "IFTO Aqui",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F5F8F6",
+  "theme_color": "#14773D",
+  "lang": "pt-BR",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
