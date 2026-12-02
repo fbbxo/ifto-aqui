@@ -67,17 +67,18 @@ export const api = {
 
   admin: {
     eu: () => req<T.Eu>('/admin/me', {}, true),
-    enviarPlanilha: (cursoId: number, arquivo: File) => {
-      const f = new FormData(); f.append('cursoId', String(cursoId)); f.append('arquivo', arquivo)
+    /** cursoId null = arquivo geral (todos os cursos, somente administrador). */
+    enviarPlanilha: (cursoId: number | null, arquivo: File) => {
+      const f = new FormData(); if (cursoId != null) f.append('cursoId', String(cursoId)); f.append('arquivo', arquivo)
       return req<T.Previa>('/admin/importacoes', { method: 'POST', body: f }, true)
     },
     importacoes: () => req<T.ImportacaoResumo[]>('/admin/importacoes', {}, true),
     previa: (id: number) => req<T.Previa>(`/admin/importacoes/${id}`, {}, true),
-    publicar: (id: number) => req<T.Versao>(`/admin/importacoes/${id}/publicar`, { method: 'POST' }, true),
+    publicar: (id: number) => req<T.Versao[]>(`/admin/importacoes/${id}/publicar`, { method: 'POST' }, true),
     descartar: (id: number) => req<void>(`/admin/importacoes/${id}/descartar`, { method: 'POST' }, true),
     versoes: (cursoId: number) => req<T.Versao[]>(`/admin/cursos/${cursoId}/versoes`, {}, true),
     restaurar: (id: number) => req<T.Versao>(`/admin/versoes/${id}/restaurar`, { method: 'POST' }, true),
-    exportarCsv: (cursoId: number) => req<Blob>(`/admin/cursos/${cursoId}/horario.csv`, {}, true),
+    exportarCsv: (cursoId: number | null) => req<Blob>(cursoId == null ? '/admin/horario-geral.csv' : `/admin/cursos/${cursoId}/horario.csv`, {}, true),
     atualizarSetor: (sigla: string, corpo: Partial<{ descricao: string; email: string; telefone: string; pagina: string; horarios: T.HorarioAtendimento[] }>) =>
       req<T.SetorDetalhe>(`/admin/setores/${sigla}`, { method: 'PUT', body: JSON.stringify(corpo) }, true),
     sinalizacoes: () => req<T.Sinalizacao[]>('/admin/sinalizacoes', {}, true),

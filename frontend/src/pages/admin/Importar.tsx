@@ -9,10 +9,14 @@ import { useToast } from '../../components/Toast'
 import { DIAS_CURTOS } from '../../lib/formato'
 
 export default function Importar({ eu }: { eu: Eu }) {
-  const todos = useQuery({ queryKey: ['cursos'], queryFn: api.cursos, enabled: eu.perfil === 'ADMINISTRADOR' })
-  const cursos = eu.perfil === 'ADMINISTRADOR' ? todos.data ?? [] : eu.cursos
-  const [cursoId, setCursoId] = useState<number | undefined>(eu.cursos[0]?.id)
-  const curso = cursos.find(c => c.id === (cursoId ?? cursos[0]?.id))
+  const admin = eu.perfil === 'ADMINISTRADOR'
+  const todos = useQuery({ queryKey: ['cursos'], queryFn: api.cursos, enabled: admin })
+  // Admin: arquivo geral (todos os cursos) ou um curso. Coordenador: somente os próprios cursos.
+  const cursos = admin ? todos.data ?? [] : eu.cursos
+  const [selecao, setSelecao] = useState<string>(admin ? 'geral' : String(eu.cursos[0]?.id ?? ''))
+  const geral = admin && selecao === 'geral'
+  const curso = geral ? undefined : cursos.find(c => String(c.id) === selecao) ?? (admin ? undefined : cursos[0])
+  const alvoId: number | null = geral ? null : curso?.id ?? null
   const [previa, setPrevia] = useState<Previa | null>(null)
   const [sobre, setSobre] = useState(false)
   const [confirmar, setConfirmar] = useState(false)
@@ -21,23 +25,23 @@ export default function Importar({ eu }: { eu: Eu }) {
   const toast = useToast()
   const qc = useQueryClient()
 
-  const envio = useMutation({ mutationFn: (f: File) => api.admin.enviarPlanilha(curso!.id, f), onSuccess: setPrevia })
+  const envio = useMutation({ mutationFn: (f: File) => api.admin.enviarPlanilha(alvoId, f), onSuccess: setPrevia })
   const publicar = useMutation({
     mutationFn: () => api.admin.publicar(previa!.importacaoId),
-    onSuccess: v => { toast(`Horário publicado! Versão ${v.numero} ativa.`); setPrevia(null); setConfirmar(false); qc.invalidateQueries() },
+    onSuccess: vs => { toast(`Horário publicado! ${vs.length} nova(s) versão(ões) ativa(s).`); setPrevia(null); setConfirmar(false); qc.invalidateQueries() },
   })
   const descartar = useMutation({ mutationFn: () => api.admin.descartar(previa!.importacaoId), onSuccess: () => { setPrevia(null); toast('Importação descartada') } })
 
   const baixarModelo = async () => {
-    const blob = await api.admin.exportarCsv(curso!.id)
+    const blob = await api.admin.exportarCsv(alvoId)
     const url = URL.createObjectURL(blob); const a = document.createElement('a')
-    a.href = url; a.download = `horario-${curso!.sigla}.csv`; a.click(); URL.revokeObjectURL(url)
+    a.href = url; a.download = geral ? 'horario-geral.csv' : `horario-${curso!.sigla}.csv`; a.click(); URL.revokeObjectURL(url)
   }
-  const escolher = (f?: File | null) => { if (f && curso) { setPrevia(null); envio.mutate(f) } }
+  const escolher = (f?: File | null) => { if (f && (geral || curso)) { setPrevia(null); envio.mutate(f) } }
 
   const difs = useMemo(() => (previa?.diferencas ?? []).filter(d => aba === 'TODAS' || d.tipo !== 'SEM_ALTERACAO'), [previa, aba])
 
-  if (cursos.length === 0) return <div className="info-box">Seu usuário não está vinculado a nenhum curso.</div>
+  if (!admin && cursos.length === 0) return <div className="info-box">Seu usuário não está vinculado a nenhum curso.</div>
 
   return (
     <>
@@ -46,13 +50,15 @@ export default function Importar({ eu }: { eu: Eu }) {
       </div>
 
       <div className="grid c2-md mt-16" style={{ alignItems: 'end' }}>
-        <label className="campo"><span>Curso</span>
-          <select className="select" value={curso?.id ?? ''} onChange={e => { setCursoId(Number(e.target.value)); setPrevia(null) }}>
+        <label className="campo"><span>{admin ? 'Arquivo de' : 'Curso'}</span>
+          <select className="select" value={selecao} onChange={e => { setSelecao(e.target.value); setPrevia(null) }}>
+            {admin && <option value="geral">Todos os cursos (arquivo geral)</option>}
+            {admin && <option value="" disabled>──────────</option>}
             {cursos.map(c => <option key={c.id} value={c.id}>{c.nome}</option>)}
           </select>
         </label>
         <div className="row wrap">
-          <button className="btn ghost" onClick={baixarModelo}><Download size={16} /> Baixar horário atual (modelo CSV)</button>
+          <button className="btn ghost" onClick={baixarModelo} disabled={!geral && !curso}><Download size={16} /> {geral ? 'Baixar horário atual de todos os cursos (modelo)' : 'Baixar horário atual (modelo CSV)'}</button>
         </div>
       </div>
 
@@ -62,9 +68,12 @@ export default function Importar({ eu }: { eu: Eu }) {
         onDrop={e => { e.preventDefault(); setSobre(false); escolher(e.dataTransfer.files[0]) }}>
         <UploadCloud size={40} />
         <b>{envio.isPending ? 'Processando planilha…' : 'Arraste a planilha aqui ou clique para selecionar'}</b>
-        <p className="small muted">Formatos aceitos: <b>.xlsx</b> ou <b>.csv</b> (até 5 MB). Colunas: turma, dia, inicio, fim, componente, professor, local.</p>
+        <p className="small muted">Formatos aceitos: <b>.xlsx</b> ou <b>.csv</b> (até 5 MB). Colunas: {geral && <b>curso, </b>}turma, dia, inicio, fim, componente, professor, local.</p>
         <input ref={input} type="file" accept=".xlsx,.xls,.csv" hidden onChange={e => { escolher(e.target.files?.[0]); e.target.value = '' }} />
       </div>
+      {geral && (
+        <p className="xsmall muted mt-8">No arquivo geral, a coluna <b>curso</b> leva a sigla (INF, EDI, TSI, ECV…). Cada curso presente no arquivo ganha uma nova versão; cursos que não aparecem no arquivo não são alterados.</p>
+      )}
       {envio.isError && <div className="erro-box mt-12"><XCircle size={20} /><div><b>Não foi possível processar</b><p>{(envio.error as Error).message}</p></div></div>}
 
       {previa && (
@@ -76,6 +85,12 @@ export default function Importar({ eu }: { eu: Eu }) {
               : <span className="badge vermelho"><XCircle size={14} /> Publicação bloqueada</span>}
           </div>
 
+          {previa.geral && (
+            <div className="row wrap mt-8" style={{ gap: 6 }}>
+              <span className="small muted">Cursos que receberão nova versão:</span>
+              {previa.cursosAfetados.map(c => <span key={c} className="badge azul">{c}</span>)}
+            </div>
+          )}
           <div className="grid c2 c4-lg mt-12">
             <div className="card stat verde"><b>{previa.resumo.total}</b><span>aulas identificadas</span></div>
             <div className="card stat"><b>{previa.resumo.semAlteracao}</b><span>sem alteração</span></div>
@@ -115,17 +130,17 @@ export default function Importar({ eu }: { eu: Eu }) {
           </div>
           <div className="tabela-wrap mt-12">
             <table className="tabela">
-              <thead><tr><th>Tipo</th><th>Turma</th><th>Dia</th><th>Início</th><th>Antes</th><th>Depois</th></tr></thead>
+              <thead><tr><th>Tipo</th>{previa.geral && <th>Curso</th>}<th>Turma</th><th>Dia</th><th>Início</th><th>Antes</th><th>Depois</th></tr></thead>
               <tbody>
                 {difs.map((d, i) => (
                   <tr key={i} className={d.tipo}>
                     <td><span className={`badge ${d.tipo === 'NOVO' ? '' : d.tipo === 'MODIFICADO' ? 'ambar' : d.tipo === 'REMOVIDO' ? 'vermelho' : 'neutro'}`}>{d.tipo.replace('_', ' ').toLowerCase()}</span>
                       {d.campos.length > 0 && <div className="xsmall muted mt-8">{d.campos.join(', ')}</div>}</td>
-                    <td>{d.turma}</td><td>{DIAS_CURTOS[d.diaSemana]}</td><td>{d.inicio}</td>
+                    {previa.geral && <td><b>{d.curso}</b></td>}<td>{d.turma}</td><td>{DIAS_CURTOS[d.diaSemana]}</td><td>{d.inicio}</td>
                     <td className="antes">{d.antes ?? '—'}</td><td className="depois">{d.depois ?? '—'}</td>
                   </tr>
                 ))}
-                {difs.length === 0 && <tr><td colSpan={6} className="muted">Nenhuma diferença – a planilha é igual ao horário vigente.</td></tr>}
+                {difs.length === 0 && <tr><td colSpan={previa.geral ? 7 : 6} className="muted">Nenhuma diferença – a planilha é igual ao horário vigente.</td></tr>}
               </tbody>
             </table>
           </div>
@@ -141,8 +156,10 @@ export default function Importar({ eu }: { eu: Eu }) {
         <button className="btn ghost" onClick={() => setConfirmar(false)}>Cancelar</button>
         <button className="btn" onClick={() => publicar.mutate()} disabled={publicar.isPending}>{publicar.isPending ? 'Publicando…' : 'Confirmar e publicar'}</button>
       </>}>
-        <p>Será criada uma <b>nova versão</b> do horário de <b>{previa?.curso}</b> com {previa?.resumo.total} aulas, que passará a ser exibida imediatamente aos estudantes.</p>
-        <p className="small muted mt-8">{previa?.resumo.modificados} modificadas · {previa?.resumo.novos} novas · {previa?.resumo.removidos} removidas. A versão atual ficará no histórico e poderá ser restaurada.</p>
+        {previa?.geral
+          ? <p>Será criada uma <b>nova versão para cada curso</b> do arquivo (<b>{previa.cursosAfetados.join(', ')}</b>), com {previa.resumo.total} aulas no total, exibidas imediatamente aos estudantes. Cursos que não estão no arquivo não mudam.</p>
+          : <p>Será criada uma <b>nova versão</b> do horário de <b>{previa?.curso}</b> com {previa?.resumo.total} aulas, que passará a ser exibida imediatamente aos estudantes.</p>}
+        <p className="small muted mt-8">{previa?.resumo.modificados} modificadas · {previa?.resumo.novos} novas · {previa?.resumo.removidos} removidas. A versão atual ficará no histórico e poderá ser restaurada em Versões.</p>
         {publicar.isError && <p className="small mt-8" style={{ color: 'var(--danger)' }}>{(publicar.error as Error).message}</p>}
       </Modal>
     </>
