@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { Accessibility, ChevronRight, GraduationCap, Info, ShieldCheck, Trash2, User } from 'lucide-react'
+import { Accessibility, ChevronRight, GraduationCap, Info, Trash2, User } from 'lucide-react'
 import { api } from '../api/cliente'
 import TopBar from '../components/TopBar'
 import { useToast } from '../components/Toast'
@@ -59,7 +59,6 @@ export default function Perfil() {
 
       <h2 className="titulo-secao">Mais</h2>
       <div className="card lista">
-        <Link to="/admin" className="lista-item"><div className="ic"><ShieldCheck size={20} /></div><div className="txt"><strong>Área administrativa</strong><span>Coordenadores, setores e administradores</span></div><ChevronRight size={18} /></Link>
         <Link to="/calendario" className="lista-item"><div className="ic"><Info size={20} /></div><div className="txt"><strong>Calendário acadêmico</strong><span>Períodos e prazos</span></div><ChevronRight size={18} /></Link>
         <button className="lista-item" onClick={() => { favoritos.set({ itens: [] }); limparGrade(); prefs.set({ nome: '', cursoId: undefined, turmaId: undefined, rotaAcessivel: false }); toast('Dados locais apagados') }}>
           <div className="ic" style={{ background: 'var(--danger-bg)', color: 'var(--danger)' }}><Trash2 size={20} /></div><div className="txt"><strong>Apagar meus dados deste dispositivo</strong><span>Preferências, grade e favoritos (LGPD)</span></div>

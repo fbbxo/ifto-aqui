@@ -14,7 +14,7 @@ import Perfil from './pages/Perfil'
 import NaoEncontrado from './pages/NaoEncontrado'
 import { Carregando } from './components/Estados'
 
-// O mapa (Leaflet) e a área administrativa são carregados sob demanda
+// O mapa (Leaflet) e a área de gestão são carregados sob demanda
 const Mapa = lazy(() => import('./pages/Mapa'))
 const Admin = lazy(() => import('./pages/admin/Admin'))
 
@@ -41,9 +41,10 @@ export default function App() {
           <Route path="favoritos" element={<Favoritos />} />
           <Route path="avisos" element={<Avisos />} />
           <Route path="perfil" element={<Perfil />} />
-          <Route path="admin/*" element={<Suspense fallback={<Carregando />}><Admin /></Suspense>} />
           <Route path="*" element={<NaoEncontrado />} />
         </Route>
+        {/* Gestão: endereço e tela próprios, fora da navegação do estudante */}
+        <Route path="gestao/*" element={<Suspense fallback={<Carregando />}><Admin /></Suspense>} />
       </Routes>
     </>
   )

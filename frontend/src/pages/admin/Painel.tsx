@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { api } from '../../api/cliente'
+import { GESTAO } from './rotas'
 import type { Eu } from '../../api/tipos'
 import { Erro, Skel } from '../../components/Estados'
 import { data } from '../../lib/formato'
@@ -18,7 +19,7 @@ export default function Painel({ eu }: { eu: Eu }) {
         <div className="card stat verde"><b>{e.pesquisas}</b><span>Pesquisas realizadas</span></div>
         <div className="card stat ambar"><b>{e.pesquisasSemResultado}</b><span>Pesquisas sem resultado</span></div>
         <div className="card stat azul"><b>{e.procedimentosMaisAcessados.reduce((s, x) => s + x.total, 0)}</b><span>Acessos a procedimentos</span></div>
-        <Link to="/admin/sinalizacoes" className="card stat vermelho card-link"><b>{e.sinalizacoesAbertas}</b><span>Sinalizações abertas</span></Link>
+        <Link to={`${GESTAO}/sinalizacoes`} className="card stat vermelho card-link"><b>{e.sinalizacoesAbertas}</b><span>Sinalizações abertas</span></Link>
       </div>
       <div className="grid c2-md mt-16">
         <div className="card">

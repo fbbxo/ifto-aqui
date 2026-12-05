@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { AlertOctagon, AlertTriangle, CheckCircle2, Download, FileSpreadsheet, GitCompareArrows, UploadCloud, XCircle } from 'lucide-react'
 import { api } from '../../api/cliente'
+import { GESTAO } from './rotas'
 import type { Eu, Previa } from '../../api/tipos'
 import Modal from '../../components/Modal'
 import { useToast } from '../../components/Toast'
@@ -46,7 +47,7 @@ export default function Importar({ eu }: { eu: Eu }) {
   return (
     <>
       <div className="info-box small"><GitCompareArrows size={20} />
-        <div><b>Fluxo seguro de publicação:</b> envio → validação → prévia das diferenças → confirmação → nova versão. Nada é alterado para os estudantes até você confirmar, e é possível <Link to="/admin/versoes">restaurar versões anteriores</Link>.</div>
+        <div><b>Fluxo seguro de publicação:</b> envio → validação → prévia das diferenças → confirmação → nova versão. Nada é alterado para os estudantes até você confirmar, e é possível <Link to={`${GESTAO}/versoes`}>restaurar versões anteriores</Link>.</div>
       </div>
 
       <div className="grid c2-md mt-16" style={{ alignItems: 'end' }}>

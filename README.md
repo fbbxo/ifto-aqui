@@ -41,7 +41,12 @@ cd frontend && npm install && npm run dev     # http://localhost:5173
 ```
 Variáveis da API: `DB_URL`, `DB_USER`, `DB_PASSWORD`, `CORS_ORIGENS`, `PORT`.
 
-### Usuários de demonstração (área administrativa)
+### Área de gestão (administrativa)
+Fica **separada do app do estudante**, em endereço próprio e sem link no menu:
+- Login: http://localhost:8081/gestao/login (no modo de desenvolvimento: http://localhost:5173/gestao/login)
+- Para mudar o endereço, altere `GESTAO` em `frontend/src/pages/admin/rotas.ts`.
+
+### Usuários de demonstração (gestão)
 | Perfil | E-mail | Senha |
 |---|---|---|
 | Administrador | admin@ifto.edu.br | admin123 |
@@ -57,7 +62,7 @@ Estudante (sem login – RN20): **Início** (busca “O que você precisa resolv
 **Mapa do Campus** (busca de locais, filtros, rota com Dijkstra, rota acessível, passo a passo, setores e aulas do local) ·
 Setores e Serviços · Calendário · Avisos · Favoritos · Perfil.
 
-Administração (login): Painel de estatísticas · **Importar horários** (XLSX/CSV → validação → conflitos → prévia das diferenças → publicação versionada) · Versões (restaurar) · Edição do setor (RN22) · Sinalizações · Auditoria.
+Gestão (`/gestao`, com login): Painel de estatísticas · **Importar horários** (XLSX/CSV → validação → conflitos → prévia das diferenças → publicação versionada) · Versões (restaurar) · Edição do setor (RN22) · Sinalizações · Auditoria.
 
 ## Minha grade (carga horária própria)
 O estudante monta a própria grade com as disciplinas que realmente cursa, inclusive de **outros períodos**

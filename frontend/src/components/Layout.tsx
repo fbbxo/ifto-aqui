@@ -1,6 +1,6 @@
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { Bell, CalendarDays, Clock, Home, LifeBuoy, MapPinned, Building2, Star, User, ShieldCheck } from 'lucide-react'
+import { Bell, CalendarDays, Clock, Home, LifeBuoy, MapPinned, Building2, Star, User } from 'lucide-react'
 import { api } from '../api/cliente'
 import Logo from './Logo'
 
@@ -24,7 +24,6 @@ export default function Layout() {
           <NavLink to="/favoritos" className="item"><Star size={20} /> Favoritos</NavLink>
           <NavLink to="/avisos" className="item"><Bell size={20} /> Avisos e prazos {abertos > 0 && <span className="cont">{abertos}</span>}</NavLink>
           <NavLink to="/perfil" className="item"><User size={20} /> Perfil</NavLink>
-          <NavLink to="/admin" className="item"><ShieldCheck size={20} /> Área administrativa</NavLink>
         </nav>
         <div className="rodape">IFTO – Campus Palmas<br />Projeto de Extensão III · TSI</div>
       </aside>
@@ -38,7 +37,7 @@ export default function Layout() {
         <NavLink to="/mapa" className={pathname.startsWith('/mapa') ? 'active' : ''}><MapPinned size={22} />Mapa</NavLink>
         <NavLink to="/favoritos"><Star size={22} />Favoritos</NavLink>
         <NavLink to="/avisos"><Bell size={22} />{abertos > 0 && <span className="badge-dot" />}Avisos</NavLink>
-        <NavLink to="/perfil" className={pathname.startsWith('/admin') ? 'active' : ''}><User size={22} />Perfil</NavLink>
+        <NavLink to="/perfil"><User size={22} />Perfil</NavLink>
       </nav>
     </div>
   )

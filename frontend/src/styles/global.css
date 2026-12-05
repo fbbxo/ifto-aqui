@@ -430,6 +430,19 @@ p { margin: 0; }
 .info-box { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: var(--radius); background: var(--blue-bg); color: #24427d; font-size: 14px; }
 .info-box svg { flex-shrink: 0; margin-top: 2px; }
 
+/* ------------------------------------------------------------- gestão (área administrativa) */
+.gestao { min-height: 100vh; background: var(--bg); }
+.gestao-largura { max-width: 1240px; margin: 0 auto; padding: 0 20px; }
+.gestao-topo { position: sticky; top: 0; z-index: 50; background: var(--surface); border-bottom: 1px solid var(--line); }
+.gestao-topo > .row { min-height: 64px; flex-wrap: wrap; gap: 10px; }
+.gestao-topo .admin-tabs { margin: 0 auto; border-bottom: 0; }
+.gestao-usuario { display: inline-flex; align-items: center; gap: 6px; margin-right: 6px; }
+.gestao-conteudo { padding-top: 24px; padding-bottom: 48px; animation: entrar .25s ease both; }
+.gestao-login { min-height: 100vh; display: grid; place-items: center; padding: 24px;
+  background: radial-gradient(1200px 600px at 10% -10%, var(--brand-100), transparent 60%), var(--bg); }
+.gestao-login form { width: 100%; max-width: 420px; box-shadow: var(--shadow-l); }
+@media (max-width: 720px) { .gestao-usuario, .so-largo { display: none; } }
+
 /* ------------------------------------------------------------- admin */
 .admin-tabs { display: flex; gap: 4px; overflow-x: auto; border-bottom: 1px solid var(--line); margin: 0 -16px 18px; padding: 0 16px; scrollbar-width: none; }
 .admin-tabs a { padding: 12px 14px; font-weight: 600; font-size: 14px; color: var(--muted); border-bottom: 2px solid transparent; white-space: nowrap; text-decoration: none !important; display: inline-flex; gap: 8px; align-items: center; }
