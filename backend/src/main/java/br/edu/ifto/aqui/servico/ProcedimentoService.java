@@ -109,7 +109,8 @@ public class ProcedimentoService {
                 v.getFundamentacoes().stream().map(f -> new Fundamento(f.getDocumento(), f.getArtigo(), f.getParagrafo(),
                         f.getInciso(), f.getDescricao(), f.getUrl())).toList(),
                 v.getLinkFormulario(), v.getLinkSistema(), v.getVigenciaInicio(), v.getVigenciaFim(),
-                v.getAtualizadoEm(), v.getRevisadoEm());
+                v.getAtualizadoEm(), v.getRevisadoEm(), v.getQuemAnalisa(), v.getOQueAconteceDepois(),
+                v.getPrazoResposta(), v.getObservacoes() == null ? List.of() : v.getObservacoes());
     }
 
     /** RF51 - situação do prazo: ABERTO, PROXIMO ou ENCERRADO. */

@@ -52,6 +52,14 @@ public class ProcedimentoVersao {
     private OffsetDateTime atualizadoEm;
     @Column(name = "revisado_em")
     private LocalDate revisadoEm;
+    @Column(name = "quem_analisa")
+    private String quemAnalisa;
+    @Column(name = "o_que_acontece_depois")
+    private String oQueAconteceDepois;
+    @Column(name = "prazo_resposta")
+    private String prazoResposta;
+    @org.hibernate.annotations.JdbcTypeCode(org.hibernate.type.SqlTypes.JSON)
+    private List<String> observacoes;
 
     @OneToMany(mappedBy = "versao", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("ordem")

@@ -105,9 +105,19 @@ frontend/  React (pages, components, api, lib, styles)
 docker-compose.yml
 ```
 
+## Procedimentos conforme as ODPs oficiais
+Os procedimentos **segunda oportunidade de avaliação, trancamento, aproveitamento de estudos, validação de atividades
+complementares, cancelamento/desligamento de matrícula, revisão de avaliação, exame de proficiência e renovação de
+matrícula** seguem as ODPs oficiais (migração `V6__procedimentos_conforme_odp.sql`), com versões separadas para
+Técnico e Graduação, artigos exatos e "Não localizado no regulamento" onde a norma não traz a informação:
+- ODP Técnico – Res. nº 38/2013/CONSUP/IFTO (alt. Res. nº 7/2015 e nº 23/2015);
+- ODP Graduação – Res. nº 24/2011/CONSUP/IFTO (alt. Res. nº 45/2012 e nº 51/2016).
+
+As versões anteriores (de exemplo) ficam no histórico do procedimento. Os demais procedimentos continuam ilustrativos.
+
 ## Importante – dados de exemplo
 `V2__seed_dados_exemplo.sql` contém dados **fictícios/ilustrativos**: nomes de servidores, salas, horários,
-telefones, coordenadas do mapa e **números de artigos das ODPs** precisam ser substituídos pelos dados reais
+telefones, coordenadas do mapa e os procedimentos que não estão na lista acima precisam ser substituídos pelos dados reais
 do Campus Palmas e validados junto aos setores. O mapa usa um plano local em metros (pode evoluir para
 coordenadas reais/PostGIS com base no Google My Maps da equipe).
 

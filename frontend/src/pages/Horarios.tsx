@@ -132,7 +132,9 @@ function MinhaGrade({ meuCurso, cursos, turmaInicial }: { meuCurso?: Curso; curs
               <div className="erro-box mt-12"><AlertTriangle size={20} />
                 <div><b>Atenção: aulas no mesmo horário</b>
                   {dados.choques.map((c, i) => <p key={i} className="small">{DIAS_CURTOS[c.diaSemana]} · {c.descricao}</p>)}
-                  <p className="xsmall mt-8">Confirme com a coordenação do curso se essa combinação é permitida.</p></div>
+                  <p className="xsmall mt-8">{meuCurso.nivelEnsino === 'GRADUACAO'
+                    ? 'A ODP da Graduação veda a matrícula em componentes curriculares com horários em colisão (Art. 78, §4º). Procure a Coordenação do Curso.'
+                    : 'Confirme com a Coordenação do Curso se essa combinação é permitida.'}</p></div>
               </div>
             )}
 

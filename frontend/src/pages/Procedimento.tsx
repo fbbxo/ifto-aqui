@@ -3,7 +3,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import {
   Bookmark, BookmarkCheck, CalendarClock, ChevronRight, Clock, Download, ExternalLink, FileText, Heart,
-  ListOrdered, Mail, MapPin, Navigation, Phone, Scale, Share2, UserCheck, CheckCircle2, Circle,
+  ListOrdered, Mail, MapPin, Navigation, Phone, Scale, Share2, UserCheck, CheckCircle2, Circle, Gavel, Info,
 } from 'lucide-react'
 import { api } from '../api/cliente'
 import type { ProcedimentoDetalhe } from '../api/tipos'
@@ -102,6 +102,26 @@ export default function Procedimento() {
       </div>
 
       <OndeSolicitar d={d} />
+
+      {(d.quemAnalisa || d.oQueAconteceDepois || d.prazoResposta) && (
+        <div className="card secao">
+          <h3><Gavel size={18} /> Análise e resposta</h3>
+          <dl className="campos">
+            {d.quemAnalisa && <><dt>Quem analisa</dt><dd>{d.quemAnalisa}</dd></>}
+            {d.oQueAconteceDepois && <><dt>O que acontece depois</dt><dd>{d.oQueAconteceDepois}</dd></>}
+            {d.prazoResposta && <><dt>Prazo para resposta</dt><dd>{d.prazoResposta}</dd></>}
+          </dl>
+        </div>
+      )}
+
+      {d.observacoes?.length > 0 && (
+        <div className="card secao">
+          <h3><Info size={18} /> Observações importantes</h3>
+          <ul className="docs">
+            {d.observacoes.map((o, i) => <li key={i}><Info size={15} /><div>{o}</div></li>)}
+          </ul>
+        </div>
+      )}
 
       <div className="card secao">
         <h3><Scale size={18} /> Fundamentação normativa</h3>

@@ -1,6 +1,6 @@
 import {
   Accessibility, Award, BadgeCheck, BookOpen, Briefcase, FileCheck2, FileText, GraduationCap, HeartHandshake,
-  PauseCircle, RefreshCcw, Repeat, ScrollText, Search, SearchCheck, Wifi, HelpCircle,
+  PauseCircle, RefreshCcw, LogOut, Repeat, ScrollText, Search, SearchCheck, Wifi, HelpCircle,
   Building2, DoorOpen, FlaskConical, Library, Mic2, Toilet, Trees, ParkingCircle, Dumbbell, Utensils, MapPin, Landmark,
   type LucideIcon,
 } from 'lucide-react'
@@ -8,7 +8,7 @@ import {
 const PROC: Record<string, LucideIcon> = {
   'file-check': FileCheck2, repeat: Repeat, pause: PauseCircle, 'search-check': SearchCheck, award: Award,
   badge: BadgeCheck, briefcase: Briefcase, 'file-text': FileText, scroll: ScrollText, refresh: RefreshCcw,
-  graduation: GraduationCap, heart: HeartHandshake, accessibility: Accessibility, book: BookOpen, wifi: Wifi, search: Search,
+  graduation: GraduationCap, 'door-exit': LogOut, heart: HeartHandshake, accessibility: Accessibility, book: BookOpen, wifi: Wifi, search: Search,
 }
 
 export function IconeProcedimento({ nome, size = 20 }: { nome?: string; size?: number }) {

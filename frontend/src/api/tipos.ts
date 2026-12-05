@@ -38,6 +38,7 @@ export interface ProcedimentoDetalhe {
   fundamentacao: { documento: string; artigo?: string; paragrafo?: string; inciso?: string; descricao?: string; url?: string }[]
   linkFormulario?: string; linkSistema?: string; vigenciaInicio: string; vigenciaFim?: string
   atualizadoEm?: string; revisadoEm?: string
+  quemAnalisa?: string; oQueAconteceDepois?: string; prazoResposta?: string; observacoes: string[]
 }
 export interface LocalMapa extends LocalRef {
   descricao?: string; x: number; y: number; geometria?: [number, number][]; acessivel: boolean; aliases: string[]

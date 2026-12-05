@@ -32,5 +32,7 @@ public final class ProcedimentoDtos {
                           SetorDtos.Resumo setorResponsavel, SetorDtos.Ref responsavelConteudo,
                           List<Fundamento> fundamentacao, String linkFormulario, String linkSistema,
                           LocalDate vigenciaInicio, LocalDate vigenciaFim,
-                          OffsetDateTime atualizadoEm, LocalDate revisadoEm) {}
+                          OffsetDateTime atualizadoEm, LocalDate revisadoEm,
+                          String quemAnalisa, String oQueAconteceDepois, String prazoResposta,
+                          List<String> observacoes) {}
 }
