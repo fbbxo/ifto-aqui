@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 
 /** Pequeno store persistido em localStorage (preferências e favoritos do estudante). */
-function criarStore<S>(chave: string, inicial: S) {
+export function criarStore<S>(chave: string, inicial: S) {
   let estado: S = inicial
   try {
     const salvo = localStorage.getItem(chave)
@@ -16,7 +16,9 @@ function criarStore<S>(chave: string, inicial: S) {
   }
   const subscribe = (o: () => void) => { ouvintes.add(o); return () => { ouvintes.delete(o) } }
   const use = () => useSyncExternalStore(subscribe, () => estado)
-  return { get: () => estado, set, use }
+  /** Substitui o estado inteiro (ex.: dados vindos da conta do estudante). */
+  const substituir = (novo: S) => { estado = novo; localStorage.setItem(chave, JSON.stringify(estado)); ouvintes.forEach(o => o()) }
+  return { get: () => estado, set, substituir, use, subscribe }
 }
 
 export interface Preferencias {

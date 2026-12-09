@@ -2,6 +2,7 @@ import type * as T from './tipos'
 
 const BASE = (import.meta.env.VITE_API_URL as string | undefined) ?? '/api'
 const CHAVE_AUTH = 'ifto-aqui:auth'
+const CHAVE_SESSAO = 'ifto-aqui:sessao'
 
 export class ApiErro extends Error {
   constructor(public status: number, public titulo: string, mensagem: string) { super(mensagem) }
@@ -13,9 +14,20 @@ export const auth = {
   limpar: () => sessionStorage.removeItem(CHAVE_AUTH),
 }
 
-async function req<R>(caminho: string, init: RequestInit = {}, autenticado = false): Promise<R> {
+/** Token da sessão do estudante (login com Google), guardado neste aparelho. */
+export const sessaoToken = {
+  get: () => localStorage.getItem(CHAVE_SESSAO),
+  set: (t: string) => localStorage.setItem(CHAVE_SESSAO, t),
+  limpar: () => localStorage.removeItem(CHAVE_SESSAO),
+}
+
+/** autenticado: true = gestão (login e senha); 'estudante' = conta do estudante (Google). */
+async function req<R>(caminho: string, init: RequestInit = {}, autenticado: boolean | 'estudante' = false): Promise<R> {
   const headers = new Headers(init.headers)
-  if (autenticado) {
+  if (autenticado === 'estudante') {
+    const t = sessaoToken.get()
+    if (t) headers.set('Authorization', `Bearer ${t}`)
+  } else if (autenticado) {
     const t = auth.get()
     if (t) headers.set('Authorization', `Basic ${t}`)
   }
@@ -32,7 +44,7 @@ async function req<R>(caminho: string, init: RequestInit = {}, autenticado = fal
     const corpo = await res.text().catch(() => '')
     try { const p = JSON.parse(corpo); titulo = p.title ?? titulo; detalhe = p.detail ?? detalhe }
     catch { if (corpo.trim()) detalhe = `${detalhe}: ${corpo.trim().slice(0, 200)}` }
-    if (res.status === 401 && autenticado) auth.limpar()
+    if (res.status === 401 && autenticado === true) auth.limpar()
     throw new ApiErro(res.status, titulo, detalhe)
   }
   const tipo = res.headers.get('content-type') ?? ''
@@ -66,6 +78,14 @@ export const api = {
   avisos: () => req<T.Evento[]>('/avisos'),
   sinalizar: (corpo: { entidade: string; registroId?: number; mensagem: string; contato?: string }) =>
     req<T.Sinalizacao>('/sinalizacoes', { method: 'POST', body: JSON.stringify(corpo) }),
+
+  estudante: {
+    config: () => req<{ loginGoogle: boolean; dominio: string }>('/estudante/config'),
+    login: (credencial: string) => req<T.SessaoEstudante>('/estudante/login', { method: 'POST', body: JSON.stringify({ credencial }) }),
+    eu: () => req<T.SessaoEstudante>('/estudante/me', {}, 'estudante'),
+    salvar: (dados: T.DadosEstudante) => req<T.DadosEstudante>('/estudante/dados', { method: 'PUT', body: JSON.stringify(dados) }, 'estudante'),
+    excluirConta: () => req<void>('/estudante/conta', { method: 'DELETE' }, 'estudante'),
+  },
 
   admin: {
     eu: () => req<T.Eu>('/admin/me', {}, true),

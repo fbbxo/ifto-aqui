@@ -7,6 +7,9 @@ import 'leaflet/dist/leaflet.css'
 import './styles/global.css'
 import App from './App'
 import { ToastProvider } from './components/Toast'
+import { iniciarConta } from './lib/conta'
+
+iniciarConta()
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 60_000, retry: 1, refetchOnWindowFocus: false } },

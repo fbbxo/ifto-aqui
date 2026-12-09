@@ -41,6 +41,21 @@ cd frontend && npm install && npm run dev     # http://localhost:5173
 ```
 Variáveis da API: `DB_URL`, `DB_USER`, `DB_PASSWORD`, `CORS_ORIGENS`, `PORT`.
 
+### Login do estudante com Google (opcional)
+O estudante pode usar o app sem login. Se entrar com o Google usando o e-mail **@estudante.ifto.edu.br**
+(outros domínios são recusados), curso, turma, Minha grade, favoritos e preferências ficam salvos na conta
+e aparecem em qualquer aparelho. Ele pode sair (apaga do aparelho) ou excluir a conta (apaga do servidor, LGPD).
+
+Para ativar:
+1. No [Google Cloud Console](https://console.cloud.google.com/), crie um projeto → **APIs e serviços → Tela de permissão OAuth** (tipo *Externo*, nome "IFTO Aqui").
+2. **Credenciais → Criar credenciais → ID do cliente OAuth → Aplicativo da Web.**
+   Em *Origens JavaScript autorizadas*, adicione `http://localhost:8081` (Docker) e `http://localhost:5173` (desenvolvimento) e, depois, o endereço real do site.
+3. Copie `.env.exemplo` para `.env`, cole o ID em `GOOGLE_CLIENT_ID` e escreva um texto aleatório de 32+ caracteres em `APP_JWT_SEGREDO`.
+4. `docker compose up -d --build` (no desenvolvimento: `GOOGLE_CLIENT_ID=... mvn spring-boot:run` e `VITE_GOOGLE_CLIENT_ID=... npm run dev`).
+
+A API confere a assinatura do token do Google, o Client ID, a validade, o e-mail verificado e o domínio
+(`ESTUDANTE_DOMINIO`). Funciona se os e-mails institucionais forem contas Google (Google Workspace).
+
 ### Área de gestão (administrativa)
 Fica **separada do app do estudante**, em endereço próprio e sem link no menu:
 - Login: http://localhost:8081/gestao/login (no modo de desenvolvimento: http://localhost:5173/gestao/login)

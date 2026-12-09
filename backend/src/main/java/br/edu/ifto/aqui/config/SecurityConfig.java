@@ -1,6 +1,9 @@
 package br.edu.ifto.aqui.config;
 
 import br.edu.ifto.aqui.repositorio.UsuarioRepository;
+import br.edu.ifto.aqui.servico.TokenEstudanteService;
+import org.springframework.core.annotation.Order;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -30,7 +33,33 @@ import java.util.List;
 @EnableMethodSecurity
 public class SecurityConfig {
 
+    /** Conta do estudante: login com Google gera um token próprio (Bearer), sem senha. */
     @Bean
+    @Order(1)
+    SecurityFilterChain estudanteChain(HttpSecurity http, TokenEstudanteService tokens) throws Exception {
+        http
+            .securityMatcher("/api/estudante/**")
+            .csrf(c -> c.disable())
+            .cors(Customizer.withDefaults())
+            .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .authorizeHttpRequests(a -> a
+                .requestMatchers(HttpMethod.POST, "/api/estudante/login").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/estudante/config").permitAll()
+                .anyRequest().authenticated())
+            .oauth2ResourceServer(o -> o
+                .jwt(j -> j.decoder(tokens.decoder()))
+                .authenticationEntryPoint((req, res, ex) -> naoAutenticado(res, "Sua sessão expirou. Entre novamente com o Google.")));
+        return http.build();
+    }
+
+    private static void naoAutenticado(HttpServletResponse res, String detalhe) throws java.io.IOException {
+        res.setStatus(401);
+        res.setContentType("application/problem+json;charset=UTF-8");
+        res.getWriter().write("{\"title\":\"Não autenticado\",\"status\":401,\"detail\":\"" + detalhe + "\"}");
+    }
+
+    @Bean
+    @Order(2)
     SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
             .csrf(c -> c.disable())
@@ -43,11 +72,7 @@ public class SecurityConfig {
                 .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/swagger-ui.html").permitAll()
                 .anyRequest().denyAll())
             // Sem o cabeçalho WWW-Authenticate o navegador não abre o pop-up nativo de login
-            .httpBasic(b -> b.authenticationEntryPoint((req, res, ex) -> {
-                res.setStatus(401);
-                res.setContentType("application/problem+json;charset=UTF-8");
-                res.getWriter().write("{\"title\":\"Não autenticado\",\"status\":401,\"detail\":\"E-mail ou senha inválidos.\"}");
-            }));
+            .httpBasic(b -> b.authenticationEntryPoint((req, res, ex) -> naoAutenticado(res, "E-mail ou senha inválidos.")));
         return http.build();
     }
 

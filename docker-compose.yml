@@ -21,11 +21,18 @@ services:
       DB_URL: jdbc:postgresql://db:5432/ifto_aqui
       DB_USER: ifto
       DB_PASSWORD: ifto
+      # Login do estudante com Google (configure no arquivo .env, veja .env.exemplo)
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      ESTUDANTE_DOMINIO: ${ESTUDANTE_DOMINIO:-estudante.ifto.edu.br}
+      APP_JWT_SEGREDO: ${APP_JWT_SEGREDO:-}
     depends_on:
       db: { condition: service_healthy }
 
   web:
-    build: ./frontend
+    build:
+      context: ./frontend
+      args:
+        VITE_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
     ports: ["${WEB_PORT:-8081}:80"]
     depends_on: [api]
 

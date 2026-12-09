@@ -80,6 +80,15 @@ export interface Evento {
   procedimentos: ProcedimentoResumo[]
 }
 
+// ---- conta do estudante (login com Google)
+export interface PerfilEstudante { id: number; nome: string; email: string; foto?: string }
+export interface DadosEstudante {
+  preferencias: { cursoId?: number | null; turmaId?: number | null; rotaAcessivel: boolean; origemPadrao: string }
+  grade: { cursoId?: number | null; disciplinas: { turmaId: number; codigo: string; componente: string; turma?: string }[] }
+  favoritos: { tipo: 'procedimento' | 'local' | 'setor' | 'aula'; chave: string; titulo: string; subtitulo?: string; link: string }[]
+}
+export interface SessaoEstudante { token?: string; estudante: PerfilEstudante; dados: DadosEstudante; dadosVazios: boolean }
+
 // ---- administração
 export interface Eu { id: number; nome: string; email: string; perfil: string; cursos: Curso[]; setores: SetorRef[] }
 export interface LinhaImportacao {

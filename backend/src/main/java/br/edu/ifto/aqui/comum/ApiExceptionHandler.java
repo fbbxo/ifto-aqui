@@ -25,6 +25,11 @@ public class ApiExceptionHandler {
         return problema(HttpStatus.UNPROCESSABLE_ENTITY, "Não foi possível concluir a operação", e.getMessage());
     }
 
+    @ExceptionHandler(NaoAutenticadoException.class)
+    ProblemDetail naoAutenticado(NaoAutenticadoException e) {
+        return problema(HttpStatus.UNAUTHORIZED, "Não autenticado", e.getMessage());
+    }
+
     @ExceptionHandler(AccessDeniedException.class)
     ProblemDetail negado(AccessDeniedException e) {
         return problema(HttpStatus.FORBIDDEN, "Acesso negado", e.getMessage());
